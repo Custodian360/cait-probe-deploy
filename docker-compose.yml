@@ -1,0 +1,25 @@
+# CAIT internal Probe — partner deployment (public image; no source code needed).
+#
+# The probe is OUTBOUND-ONLY: it dials the CAIT engine over an encrypted mTLS
+# channel and listens on NOTHING (no inbound ports, no VPN into your LAN). It
+# runs network tools (nmap, etc.) against ONLY the scope CAIT authorises for each
+# engagement — enforced both on the probe and on the engine.
+services:
+  probe:
+    image: ghcr.io/custodian360/cait-probe:${TAG:-prod}
+    env_file: .env
+    # Host networking + raw-packet capabilities are required for the network
+    # tools (e.g. SYN scans). The probe still opens no listening port — this does
+    # not expose the container to the network.
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    restart: unless-stopped
+    volumes:
+      # Persists the enrolled client certificate (PROBE_HOME) across restarts so
+      # you enrol ONCE. No model key, credentials, or engagement data are kept.
+      - cait-probe-identity:/var/lib/cait-probe
+
+volumes:
+  cait-probe-identity:
