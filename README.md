@@ -12,6 +12,14 @@ network, safely:
 - **You can stop it any time:** `docker compose down`, and `docker volume rm`
   to wipe its identity.
 
+## Your probe in 3 steps
+1. **Get a code** — your CAIT contact gives you a one-time enrolment code.
+2. **Configure** — `cp .env.example .env`, then paste the code into `ENROLL_CODE=`.
+3. **Run** — `docker compose up -d`. The probe enrols itself and connects.
+
+That's it. It's outbound-only, holds no secrets, and `docker compose down` stops
+it any time. The rest of this page is detail and troubleshooting.
+
 ## Requirements
 - A Linux host on the internal network with **Docker** + the **compose** plugin.
 - Outbound HTTPS/WSS to `*.c360red.com` (443). No inbound rules needed.
